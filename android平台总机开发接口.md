@@ -27,3 +27,6 @@ class： HttpRequest
 ### 总机管理接口类
 class: IntercomServerManager
 这是总机工作的核心类。通过callback接收各种事件和消息。
+
+### 配置
+class: IntercomConfigure
