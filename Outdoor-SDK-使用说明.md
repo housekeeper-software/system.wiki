@@ -43,4 +43,21 @@ IntercomManager.switchCamera(String conf):
 ### JavaUsbVideoCamera  
 JavaUsbVideoCamera 在接口中可以渲染到指定的surface上，但实际上不会显示出来。  
 可以通过静态方法：getCameraInfo 获取设备中所有USB相机的详细信息  
-USB相机启动，除了指定CaptureConfig之外，还需要指定max_cache_frames，也就是，作为IR检测的特殊应用，USB相机会缓冲一段时间的图像，比如给了max_cache_frames=4，则大概缓冲200ms的图像。当RGB检测到人脸数据的时候，此刻通过 getImageArray(timestamp)，获得离这个RGB图像采样时间最靠近的那个IR图像。根据虹软的说明，应该获取 NV21的格式。
+USB相机启动，除了指定CaptureConfig之外，还需要指定max_cache_frames，也就是，作为IR检测的特殊应用，USB相机会缓冲一段时间的图像，比如给了max_cache_frames=4，则大概缓冲200ms的图像。当RGB检测到人脸数据的时候，此刻通过 getImageArray(timestamp)，获得离这个RGB图像采样时间最靠近的那个IR图像。根据虹软的说明，应该获取 NV21的格式。  
+~~~
+byte[] irbuf = new byte[640 * 480 * 3 / 2];
+long diff = usbVideoCamera.getImageArray(timestamp, 7, 640, 480, irbuf);
+if (diff < 0 || diff > 200000)
+  return;  
+~~~
+nv21的图像字节大小如上计算。返回 diff表示IR图像的采样时间和RGB时间差，单位微秒。-1表示出错了，可以放弃本次检测。  
+
+### 视频编码尺寸和摄像头输出尺寸分离  
+~~~
+  public int video_encode_codec_width;
+    public int video_encode_codec_height;
+~~~  
+这个表示视频编码给室内机的宽高，不需要与摄像头分辨率相同。这个情况是应该低性能的室内机而设置的。在某些场景下，我们可以以低分辨率编码，降低码流。  
+### 服务器配置  
+outdoor中许多参数需要由服务器来配置，以适应不同的项目需求。上述的就是一例。    
+
